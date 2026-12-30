@@ -14,7 +14,7 @@ for (const [name,locale] of [['home','en'],['faction','zh-TW'],['faction-enlight
   const faction = draw ? 'Enlightened' : 'Resistance';
   const fixture = `<script>
     localStorage.clear();
-    window.Telegram={WebApp:{initData:${JSON.stringify(name==='home'?'':'start_param=cap_demo')},initDataUnsafe:{user:{language_code:${JSON.stringify(locale)}}},colorScheme:'dark',ready(){},onEvent(){},close(){}}};
+    window.Telegram={WebApp:{initData:${JSON.stringify(name==='home'?'':'start_param=cap_demo')},initDataUnsafe:{user:{language_code:${JSON.stringify(locale)}}},colorScheme:${JSON.stringify(name==='home'||name==='cap'?'light':'dark')},ready(){},onEvent(){},close(){}}};
     window.fetch=async(url,options)=>Response.json(url.endsWith('/session') ? {needsFactionAnswer:${name.startsWith('faction')} && (JSON.parse(options.body).factionName??'').trim().toLowerCase()!==${JSON.stringify(faction.toLowerCase())},emblem:'emblem-${draw}.png',displayName:${JSON.stringify(faction)},ticket:'demo'} : {});
   </script>`;
   await writeFile(join(output,name+'.html'),html.replace('<script>',fixture+'<script>'));
