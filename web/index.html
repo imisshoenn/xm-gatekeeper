@@ -1,9 +1,255 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XM Gatekeeper</title>
 <style>
-:root,:root[data-theme=dark]{color-scheme:dark;--surface:#0d0f10;--text:#f1f3f1;--muted:#a7b0b1;--primary:#8fc5c2;--outline:#344347;--error:#ffb4ab}
-#language{margin-inline-start:auto;padding:6px;border:1px solid var(--outline);border-radius:8px;background:var(--surface);color:var(--text);font:inherit}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--surface);color:var(--text);font:15px/1.6 system-ui,-apple-system,sans-serif}main{max-width:440px;margin:auto;padding:20px 26px max(28px,env(safe-area-inset-bottom));position:relative}.earth{height:230px;margin:-20px -26px 0;overflow:hidden;pointer-events:none;mask-image:linear-gradient(#000 78%,transparent)}.earth canvas{width:100%;height:100%;display:block}.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin:0 0 20px}.version{font:500 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);padding:3px 6px;border-radius:6px;border:1px solid var(--outline)}.mark{display:grid;place-items:center;color:var(--text)}.mark svg{width:22px;height:22px}.label{font-size:10px;letter-spacing:1.7px;color:var(--muted);margin:12px 0}h1{font-size:32px;line-height:1.15;letter-spacing:-1px;font-weight:550;margin:0 0 24px}h1 span{display:block;color:var(--primary)}p{margin:0}.steps{display:flex;gap:12px;margin:0 0 24px;padding:0;list-style:none;font-size:11px;color:var(--muted)}.steps li{flex:1;border-top:2px solid var(--outline);padding-top:8px}.steps .active{border-color:var(--primary);color:var(--primary)}.card{padding:22px 20px;border-radius:20px;background:#141a1c;border:1px solid #283337}#status{font-size:17px;font-weight:550;line-height:1.45}#guidance{color:var(--muted);font-size:14px;margin-top:14px}#help{font-size:11px;color:#879395;text-align:center;margin:24px 0 0}#check:not(:empty){margin-top:20px;min-height:56px}button{width:100%;min-height:50px;padding:14px 18px;border:0;border-radius:15px;background:#dce7e5;color:#122223;font:600 14px/20px system-ui;margin-top:24px;cursor:pointer}#check form{display:grid;gap:10px}#check form img{display:block;width:110px;height:124px;object-fit:contain;justify-self:center}#faction-example{text-align:center;letter-spacing:.03em;font-size:18px}#check input{width:100%;padding:10px 12px;border:1px solid var(--outline);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:16px}#check form button{margin:0}button:hover{background:#edf3f1}button:focus-visible{outline:2px solid var(--primary);outline-offset:4px}.progress{height:3px;border-radius:4px;overflow:hidden;background:var(--outline);margin-bottom:18px}.progress:after{content:'';display:block;width:40%;height:100%;background:var(--primary);animation:progress 1.5s ease-in-out infinite}.error #status{color:var(--error)}@keyframes progress{from{transform:translateX(-100%)}to{transform:translateX(350%)}}:root:not([data-view=verify]) .earth{height:clamp(260px,45svh,400px)}:root:not([data-view=verify]) #eyebrow,:root:not([data-view=verify]) #status{display:none}:root:not([data-view=verify]) .card{padding:0;border:0;background:none}:root:not([data-view=verify]) #guidance{margin:0}:root:not([data-view=verify]) main{min-height:100svh}@media(max-height:700px){.earth{height:170px}h1{font-size:28px;margin-bottom:18px}.brand{margin-bottom:16px}}@media(prefers-reduced-motion:reduce){.progress:after{animation:none;width:100%}}
+/* Shared values. Product colors are scoped so both themes can coexist. */
+:root {
+  --ds-space-4: 4px;
+  --ds-space-8: 8px;
+  --ds-space-12: 12px;
+  --ds-space-16: 16px;
+  --ds-space-24: 24px;
+  --ds-space-32: 32px;
+  --ds-space-48: 48px;
+  --ds-label: 500 .75rem/1.333 system-ui, sans-serif;
+  --ds-caption: 400 .875rem/1.43 system-ui, sans-serif;
+  --ds-body: 400 1rem/1.5 system-ui, sans-serif;
+  --ds-reading: 400 1.125rem/1.6 system-ui, sans-serif;
+  --ds-heading: 500 1.25rem/1.4 system-ui, sans-serif;
+  --ds-display: 500 clamp(1.5rem, 2.67vw, 3rem)/1.12 system-ui, sans-serif;
+  --ds-icon-small: 16px;
+  --ds-icon-tool: 20px;
+  --ds-icon-nav: 24px;
+  --ds-hit-min: 48px;
+  --ds-hit-main: 48px;
+  --ds-radius-media: 16px;
+  --ds-radius-overlay: 24px;
+  --ds-radius-workspace: 24px;
+  --ds-radius-pill: 999px;
+  --ds-shadow-tool: 0 4px 16px rgb(0 0 0 / 8%);
+  --ds-shadow-overlay: 0 8px 24px rgb(0 0 0 / 18%);
+  --ds-feedback: 160ms;
+  --ds-ease: cubic-bezier(.2, 0, 0, 1);
+  --ds-control: 40px;
+  --ds-title: 600 1rem/1.5 system-ui, sans-serif;
+  --ds-action: 600 .875rem/1.43 system-ui, sans-serif;
+  --ds-hover: 8%;
+  --ds-pressed: 12%;
+  --ds-focus-width: 2px;
+  --ds-disabled: .38;
+  --ds-rail: 80px;
+  --ds-nav: 64px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --ds-feedback: 0ms; }
+}
+
+[data-product="blog"] {
+  --ds-surface: #ffffff;
+  --ds-ink: #000000;
+  --ds-well: #f5f5f5;
+  --ds-accent: #ffc21b;
+  --ds-on-accent: #000000;
+  --ds-focus: var(--ds-ink);
+}
+[data-product="blog"][data-theme="dark"] {
+  --ds-surface: #000000;
+  --ds-ink: #ffffff;
+  --ds-well: #161616;
+}
+[data-product="editor"] {
+  --ds-surface: #ffffff;
+  --ds-ink: #191918;
+  --ds-canvas: #f6f5f2;
+  --ds-menu: #ffffff;
+  --ds-tonal: #ffe0ce;
+  --ds-on-tonal: #592407;
+  --ds-well: #efeeeb;
+  --ds-accent: #ff743c;
+  --ds-on-accent: #20160f;
+  --ds-focus: #ad3909;
+  --ds-danger: #c92a2a;
+}
+[data-product="editor"].dark,
+[data-product="editor"][data-theme="dark"] {
+  --ds-canvas: #191918;
+  --ds-menu: #2e2e2d;
+  --ds-tonal: #533320;
+  --ds-on-tonal: #ffdbc9;
+  --ds-surface: #212120;
+  --ds-ink: #f7f7f5;
+  --ds-well: #151514;
+  --ds-focus: #ff925b;
+  --ds-danger: #ff6b6b;
+}
+
+:root {
+  color-scheme: light;
+  --surface: #f5f9f8;
+  --text: #13201f;
+  --muted: #506362;
+  --primary: #00685f;
+  --on-primary: #fff;
+  --tonal: #e0eeeb;
+  --outline: #708482;
+  --error: #ac312a;
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --surface: #101617;
+  --text: #eaf3f1;
+  --muted: #afbfbd;
+  --primary: #83dfcf;
+  --on-primary: #003831;
+  --tonal: #223131;
+  --outline: #899f9c;
+  --error: #ffb4ab;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, p, h1, ol { margin: 0 }
+body { background: var(--surface); color: var(--text); font: var(--ds-body) }
+main {
+  display: flex;
+  flex-direction: column;
+  max-width: 1120px;
+  min-height: 100svh;
+  margin: auto;
+  padding: max(16px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+}
+.brand { display: flex; align-items: center; gap: 8px; font: var(--ds-title) }
+.mark { display: flex; color: var(--primary) }
+.version { font: var(--ds-label); color: var(--muted) }
+.picker { margin-left: auto; position: relative }
+#language::after {
+  content: ""; position: absolute; top: 18px; right: 16px;
+  width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0;
+  transform: rotate(45deg); pointer-events: none;
+}
+button {
+  appearance: none; min-height: var(--ds-hit-min); border: none;
+  border-radius: var(--ds-radius-pill); font: var(--ds-action); cursor: pointer;
+  transition: background-color var(--ds-feedback) var(--ds-ease);
+}
+#language { position: relative; width: 112px; padding: 0 32px 0 12px; background: var(--tonal); color: var(--text) }
+#language[aria-expanded=true]::after { transform: translateY(4px) rotate(225deg) }
+#languages {
+  position: absolute; z-index: 1; top: calc(100% + var(--ds-space-8)); right: 0;
+  width: 184px; padding: 8px; background: var(--tonal); box-shadow: var(--ds-shadow-overlay);
+  border-radius: var(--ds-radius-overlay); max-height: calc(100dvh - 96px); overflow: auto;
+}
+#languages button {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; padding: 0 16px; color: var(--text); background: transparent;
+}
+#languages button[aria-pressed=true] { background: color-mix(in srgb, var(--primary) 16%, var(--tonal)); color: var(--primary) }
+#languages button[aria-pressed=true]::after {
+  content: ""; width: 12px; height: 6px; border: solid currentColor; border-width: 0 0 2px 2px;
+  transform: translateY(-2px) rotate(-45deg);
+}
+#languages button:focus-visible { outline-offset: -2px }
+#languages button:active { background: color-mix(in srgb, var(--tonal), var(--text) var(--ds-pressed)) }
+.layout { width: 100%; margin: auto; padding: 16px 0 32px; display: grid; align-items: center }
+.content { width: 100%; max-width: 448px; margin: auto; min-width: 0 }
+.earth { height: clamp(176px, 36svh, 384px); pointer-events: none }
+canvas { display: block; width: 100%; height: 100% }
+.label { display: none }
+h1 { font-size: clamp(28px, 7.6vw, 40px); font-weight: 600; letter-spacing: -.035em; line-height: 1.16; text-wrap: balance }
+h1 strong { font-weight: inherit }
+h1 span { display: block; color: var(--primary) }
+#guidance, #help { color: var(--muted); text-wrap: pretty }
+#guidance { margin-top: 16px; line-height: 1.6 }
+#help { text-align: center; font: var(--ds-caption); text-wrap: balance }
+:root:not([data-view=verify]) #status { display: none }
+[data-view=verify] .earth { height: clamp(112px, 18svh, 192px) }
+[data-view=verify] h1 { font-size: clamp(24px, 5vw, 32px) }
+[data-view=verify] #guidance { font: var(--ds-caption) }
+.steps { display: flex; gap: 8px; padding: 0; margin: 24px 0; list-style: none; font: var(--ds-caption); color: var(--muted) }
+.steps li { flex: 1 }
+.steps li::before { display: block; content: ""; background: var(--tonal); height: 4px; border-radius: 4px; margin-bottom: 8px }
+.steps .active { color: var(--primary); font-weight: 600 }
+.steps .active::before { background: currentColor }
+#status { font: var(--ds-title); text-wrap: pretty }
+.error #status { color: var(--error) }
+#check:not(:empty) { margin-top: 16px }
+cap-widget {
+  display: block;
+  --cap-widget-width: 100%;
+  --cap-widget-height: 64px;
+  --cap-background: var(--tonal);
+  --cap-color: var(--text);
+  --cap-border-radius: var(--ds-radius-media);
+  --cap-border-color: transparent;
+  --cap-checkbox-background: var(--surface);
+  --cap-checkbox-border: 1px solid var(--outline);
+  --cap-spinner-color: var(--primary);
+  --cap-font: system-ui, sans-serif;
+}
+form { display: grid; grid-template-columns: 64px 1fr; gap: 8px 16px; align-items: center }
+form img { display: block; width: 64px; height: 72px; object-fit: contain }
+#faction-example { font: var(--ds-heading) }
+form label, form input, form button { grid-column: 1 / -1 }
+form label { font: var(--ds-caption); color: var(--muted); margin-top: 8px }
+input {
+  width: 100%; min-width: 0; padding: 12px 16px; border-radius: var(--ds-radius-media);
+  border: 1px solid var(--outline); background: transparent; color: var(--text); font: var(--ds-body);
+}
+.card button { width: 100%; padding: 12px 16px; margin-top: 8px; background: var(--primary); color: var(--on-primary) }
+#close { margin-top: 24px }
+:focus-visible { outline: var(--ds-focus-width) solid var(--primary); outline-offset: 4px }
+@media (hover: hover) {
+  .card button:hover { background: color-mix(in srgb, var(--primary), var(--text) var(--ds-hover)) }
+  #language:hover, #languages button:hover { background: color-mix(in srgb, var(--tonal), var(--text) var(--ds-hover)) }
+}
+.card button:active { background: color-mix(in srgb, var(--primary), var(--text) var(--ds-pressed)) }
+.progress { height: 4px; border-radius: 4px; overflow: hidden; background: var(--tonal); margin-bottom: 16px }
+.progress::after { content: ""; display: block; width: 40%; height: 100%; background: var(--primary); animation: progress 1.5s ease-in-out infinite }
+@keyframes progress { from { transform: translateX(-100%) } to { transform: translateX(250%) } }
+@media (max-width: 375px) {
+  main { padding-inline: 16px }
+  .version { display: none }
+}
+@media (max-width: 759px) {
+  [data-view=verify] .layout { padding-block: 8px 24px }
+  .earth { margin-bottom: 16px }
+}
+@media (max-width: 759px) and (max-height: 720px) {
+  [data-view=verify] .earth { display: none }
+  [data-view=verify] .layout { padding-top: 24px }
+}
+@media (min-width: 760px) {
+  main { padding: 32px }
+  .layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; padding: 48px 0 }
+  .earth, [data-view=verify] .earth { height: auto; aspect-ratio: 1 }
+  h1 { font-size: clamp(32px, 4.2vw, 44px) }
+  #guidance { font: var(--ds-reading) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress::after { animation: none }
+  button { transition: none }
+}
 </style>
-<main><div class="earth" aria-hidden="true"><canvas id="earth"></canvas></div><header class="brand"><span class="mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z"/><path d="m8 12 3 3 5-6"/></svg></span>XM Gatekeeper<span class="version">v2.0.1</span><select id="language" aria-label="Language"><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en" selected>English</option></select></header><div id="eyebrow" class="label">COMMUNITY VERIFICATION</div><h1 id="heading"><strong id="home-heading">Welcome, Agent.</strong><span id="tagline">Your next link awaits.</span></h1><ol id="steps" class="steps" hidden aria-label="Verification steps"><li id="step-browser" class="active" aria-current="step">1 · Browser check</li><li id="step-picture">2 · Picture question</li></ol><section id="card" class="card" aria-label="Verification status"><div id="progress" class="progress" hidden role="progressbar" aria-label="Preparing verification"></div><p id="status" role="status" aria-live="polite">Welcome to XM Gatekeeper</p><div id="check"></div><p id="guidance">A quick verification for your Ingress community. Tap Verify in your group to begin. Already verified? You’re ready to connect.</p><button id="close" hidden>Back to chat</button></section><p id="help">Built for Ingress communities. Unofficial; not affiliated with Niantic Spatial.</p></main>
+<main>
+<header class="brand"><span class="mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z"/><path d="m8 12 3 3 5-6"/></svg></span>XM Gatekeeper<span class="version">v2.1.0</span>
+  <div class="picker">
+    <button type="button" id="language" aria-controls="languages" aria-expanded="false">English</button>
+    <div id="languages" role="group" aria-labelledby="language" hidden>
+      <button type="button" lang="zh-CN" value="zh-CN">简体中文</button>
+      <button type="button" lang="zh-HK" value="zh-TW">繁體中文</button>
+      <button type="button" lang="en" value="en">English</button>
+    </div>
+  </div>
+</header>
+<div class="layout">
+<div class="earth" aria-hidden="true"><canvas id="earth"></canvas></div>
+<div class="content">
+<div id="eyebrow" class="label">COMMUNITY VERIFICATION</div>
+<h1 id="heading"><strong id="home-heading">Welcome, Agent.</strong><span id="tagline">Your next link awaits.</span></h1>
+<ol id="steps" class="steps" hidden aria-label="Verification steps"><li id="step-browser" class="active" aria-current="step">1 · Browser check</li><li id="step-picture">2 · Picture question</li></ol>
+<section id="card" class="card" aria-label="Verification status"><div id="progress" class="progress" hidden role="progressbar" aria-label="Preparing verification"></div>
+<p id="status" role="status" aria-live="polite">Welcome to XM Gatekeeper</p>
+<div id="check"></div><p id="guidance">A quick verification for your Ingress community. Tap Verify in your group to begin. Already verified? You’re ready to connect.</p>
+<button id="close" hidden>Back to chat</button></section></div></div>
+<p id="help">Built for Ingress communities. Unofficial; not affiliated with Niantic Spatial.</p>
+</main>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script>/** Browser entry point. No imports/exports: compiled once to a classic inline script by controller.ts. */
 function mountCapPage(base        )       {
                          
@@ -86,7 +332,9 @@ function mountCapPage(base        )       {
     "Troubleshoot": ["疑難排解", "故障排查"],
     "Verification blocked by this page": ["此頁的安全設定阻止了驗證", "此页面阻挡了验证"],
   };
-  const picker = element('language')                     ;
+  const picker = element('language');
+  const languages = element('languages');
+  const choices = Array.from(languages.querySelectorAll('button'));
   const stored = () => { try { return localStorage.getItem('guard-language'); } catch { return null; } };
   const preferred = stored() ?? (app                                                        )?.initDataUnsafe?.user?.language_code ?? globalThis.navigator?.language ?? 'en';
   let locale = /^zh/i.test(preferred) ? (/hant|tw|hk|mo/i.test(preferred) ? 'zh-TW' : 'zh-CN') : 'en';
@@ -107,9 +355,13 @@ function mountCapPage(base        )       {
   };
   const renderLanguage = () => {
     document.documentElement.lang = locale === 'zh-TW' ? 'zh-HK' : locale;
-    picker.value = locale;
+    for (const choice of choices) {
+      choice.setAttribute('aria-pressed', String(choice.value === locale));
+      if (choice.value === locale) picker.textContent = choice.textContent;
+    }
     for (const [id,key] of labels) label(id,key);
-    for (const [id,key] of Object.entries({language:'Language', steps:'Verification steps', card:'Verification status', progress:'Preparing verification'})) element(id).setAttribute('aria-label',translate(key));
+    for (const [id,key] of Object.entries({steps:'Verification steps', card:'Verification status', progress:'Preparing verification'})) element(id).setAttribute('aria-label',translate(key));
+    picker.setAttribute('aria-label', translate('Language') + ', ' + picker.textContent);
     if (document.documentElement.dataset.view === 'verify') document.title = translate('XM Gatekeeper verification');
     if (widget) for (const [attr,key] of Object.entries(widgetLabels)) widget.setAttribute('data-cap-i18n-'+attr,translate(key));
   };
@@ -117,13 +369,45 @@ function mountCapPage(base        )       {
   let explicitlyChanged = false;
   let languageWrite = Promise.resolve();
   let syncLanguage                          ;
-  picker.onchange = () => {
-    explicitlyChanged = true;
-    locale = picker.value;
-    try { localStorage.setItem('guard-language',locale); } catch {}
-    renderLanguage();
-    syncLanguage?.();
-  };
+  function showLanguages(open         ) {
+    languages.hidden = !open;
+    picker.setAttribute('aria-expanded', String(open));
+  }
+  picker.onclick = () => showLanguages(Boolean(languages.hidden));
+  for (const choice of choices) {
+    choice.onclick = () => {
+      showLanguages(false);
+      explicitlyChanged = true;
+      locale = choice.value;
+      try { localStorage.setItem('guard-language', locale); } catch {}
+      renderLanguage();
+      picker.focus({ preventScroll: true });
+      syncLanguage?.();
+    };
+  }
+  const group = picker.parentElement ;
+  group.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !languages.hidden) {
+      event.preventDefault();
+      showLanguages(false);
+      picker.focus();
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const index = choices.indexOf(document.activeElement                     );
+    const count = choices.length;
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? count - 1
+      : index < 0 ? choices.findIndex(choice => choice.value === locale)
+      : (index + (event.key === 'ArrowDown' ? 1 : -1) + count) % count;
+    showLanguages(true);
+    choices[next]?.focus();
+  });
+  function dismissLanguages(event       ) {
+    if (!languages.hidden && !group.contains(event.target        )) showLanguages(false);
+  }
+  document.addEventListener('pointerdown', dismissLanguages);
+  document.addEventListener('focusin', dismissLanguages);
   renderLanguage();
   const setState = (text        , loading = false, error = false) => {
     label('status',text);
@@ -315,10 +599,10 @@ const dots=land.map(p=>vector(...p));
 const routes=[[[114,22],[139,36]],[[114,22],[104,1]],[[139,36],[-122,38]],[[104,1],[151,-34]],[[114,22],[2,49]],[[2,49],[-74,41]],[[77,28],[31,30]]].map(([a,b])=>[vector(...a),vector(...b)]);
 function project(v,scale=1){const a=(-106+angle)*rad, x=v[0]*Math.cos(a)+v[2]*Math.sin(a),z=-v[0]*Math.sin(a)+v[2]*Math.cos(a), tilt=.13;return [width/2+x*Math.min(width*.40,height*.40)*scale,height*.51+(-v[1]*Math.cos(tilt)+z*Math.sin(tilt))*Math.min(width*.40,height*.40)*scale,z*Math.cos(tilt)+v[1]*Math.sin(tilt)]}
 function draw(t){ctx.clearRect(0,0,width,height);const cx=width/2,cy=height*.51,r=Math.min(width*.4,height*.4);
-let halo=ctx.createRadialGradient(cx,cy,r*.7,cx,cy,r*1.3);halo.addColorStop(0,'#151e24');halo.addColorStop(.65,'#17202d');halo.addColorStop(1,'rgba(13,15,16,0)');ctx.fillStyle=halo;ctx.fillRect(0,0,width,height);
+let halo=ctx.createRadialGradient(cx,cy,r*.7,cx,cy,r*1.22);halo.addColorStop(0,'#279a9638');halo.addColorStop(1,'#279a9600');ctx.fillStyle=halo;ctx.fillRect(0,0,width,height);
 let sphere=ctx.createRadialGradient(cx-r*.3,cy-r*.5,0,cx,cy,r);sphere.addColorStop(0,'#24292b');sphere.addColorStop(.55,'#0f1315');sphere.addColorStop(1,'#050708');ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=sphere;ctx.fill();
-for(let i=0;i<dots.length;i++){const p=project(dots[i]);if(p[2]<=0)continue;ctx.globalAlpha=.25+.6*p[2];ctx.fillStyle=i%5<2?'#669d59':'#6ca9bd';ctx.beginPath();ctx.arc(p[0],p[1],1.05+.45*p[2],0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
-routes.forEach(([a,b],i)=>{const omega=Math.acos(Math.max(-1,Math.min(1,a.reduce((s,v,j)=>s+v*b[j],0))));const path=[];for(let k=0;k<=64;k++){const f=k/64,v=a.map((v,j)=>(Math.sin((1-f)*omega)*v+Math.sin(f*omega)*b[j])/Math.sin(omega));path.push(project(v,1+.23*Math.sin(f*Math.PI)))}ctx.strokeStyle=i%2?'rgba(96,153,71,.52)':'rgba(70,161,196,.60)';ctx.lineWidth=.65;ctx.beginPath();let pen=false;for(const p of path){if(p[2]<0){pen=false;continue}if(pen)ctx.lineTo(p[0],p[1]);else ctx.moveTo(p[0],p[1]);pen=true}ctx.stroke();const p=path[Math.floor(((t/3500+i*.17)%1)*64)];if(p[2]>0){ctx.fillStyle=i%2?'#a5d582':'#a6e6ee';ctx.shadowBlur=8;ctx.shadowColor=ctx.fillStyle;ctx.beginPath();ctx.arc(p[0],p[1],1.8,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}});
+for(let i=0;i<dots.length;i++){const p=project(dots[i]);if(p[2]<=0)continue;ctx.globalAlpha=.25+.6*p[2];ctx.fillStyle=i%5<2?'#669d59':'#6ca9bd';ctx.beginPath();ctx.arc(p[0],p[1],Math.max(.8,r/104)*(1.05+.45*p[2]),0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+routes.forEach(([a,b],i)=>{const omega=Math.acos(Math.max(-1,Math.min(1,a.reduce((s,v,j)=>s+v*b[j],0))));const path=[];for(let k=0;k<=64;k++){const f=k/64,v=a.map((v,j)=>(Math.sin((1-f)*omega)*v+Math.sin(f*omega)*b[j])/Math.sin(omega));path.push(project(v,1+.23*Math.sin(f*Math.PI)))}ctx.strokeStyle=i%2?'rgba(96,153,71,.52)':'rgba(70,161,196,.60)';ctx.lineWidth=Math.max(.8,r/148);ctx.beginPath();let pen=false;for(const p of path){if(p[2]<0){pen=false;continue}if(pen)ctx.lineTo(p[0],p[1]);else ctx.moveTo(p[0],p[1]);pen=true}ctx.stroke();const p=path[Math.floor(((t/3500+i*.17)%1)*64)];if(p[2]>0){ctx.fillStyle=i%2?'#a5d582':'#a6e6ee';ctx.shadowBlur=8;ctx.shadowColor=ctx.fillStyle;ctx.beginPath();ctx.arc(p[0],p[1],1.8,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}});
 }
 function tick(t){frame=0;if(document.hidden||motion.matches)return;if(t-last>=33){angle+=Math.min(t-last,70)*.0018;last=t;draw(t)}frame=requestAnimationFrame(tick)}
 function resume(){cancelAnimationFrame(frame);last=performance.now();draw(last);if(!document.hidden&&!motion.matches)frame=requestAnimationFrame(tick)}

@@ -80,7 +80,9 @@ function mountCapPage(base: string): void {
     "Troubleshoot": ["疑難排解", "故障排查"],
     "Verification blocked by this page": ["此頁的安全設定阻止了驗證", "此页面阻挡了验证"],
   };
-  const picker = element('language') as HTMLSelectElement;
+  const picker = element('language');
+  const languages = element('languages');
+  const choices = Array.from(languages.querySelectorAll('button'));
   const stored = () => { try { return localStorage.getItem('guard-language'); } catch { return null; } };
   const preferred = stored() ?? (app as {initDataUnsafe?: {user?: {language_code?: string}}})?.initDataUnsafe?.user?.language_code ?? globalThis.navigator?.language ?? 'en';
   let locale = /^zh/i.test(preferred) ? (/hant|tw|hk|mo/i.test(preferred) ? 'zh-TW' : 'zh-CN') : 'en';
@@ -101,9 +103,13 @@ function mountCapPage(base: string): void {
   };
   const renderLanguage = () => {
     document.documentElement.lang = locale === 'zh-TW' ? 'zh-HK' : locale;
-    picker.value = locale;
+    for (const choice of choices) {
+      choice.setAttribute('aria-pressed', String(choice.value === locale));
+      if (choice.value === locale) picker.textContent = choice.textContent;
+    }
     for (const [id,key] of labels) label(id,key);
-    for (const [id,key] of Object.entries({language:'Language', steps:'Verification steps', card:'Verification status', progress:'Preparing verification'})) element(id).setAttribute('aria-label',translate(key));
+    for (const [id,key] of Object.entries({steps:'Verification steps', card:'Verification status', progress:'Preparing verification'})) element(id).setAttribute('aria-label',translate(key));
+    picker.setAttribute('aria-label', translate('Language') + ', ' + picker.textContent);
     if (document.documentElement.dataset.view === 'verify') document.title = translate('XM Gatekeeper verification');
     if (widget) for (const [attr,key] of Object.entries(widgetLabels)) widget.setAttribute('data-cap-i18n-'+attr,translate(key));
   };
@@ -111,13 +117,45 @@ function mountCapPage(base: string): void {
   let explicitlyChanged = false;
   let languageWrite = Promise.resolve();
   let syncLanguage: (() => void) | undefined;
-  picker.onchange = () => {
-    explicitlyChanged = true;
-    locale = picker.value;
-    try { localStorage.setItem('guard-language',locale); } catch {}
-    renderLanguage();
-    syncLanguage?.();
-  };
+  function showLanguages(open: boolean) {
+    languages.hidden = !open;
+    picker.setAttribute('aria-expanded', String(open));
+  }
+  picker.onclick = () => showLanguages(Boolean(languages.hidden));
+  for (const choice of choices) {
+    choice.onclick = () => {
+      showLanguages(false);
+      explicitlyChanged = true;
+      locale = choice.value;
+      try { localStorage.setItem('guard-language', locale); } catch {}
+      renderLanguage();
+      picker.focus({ preventScroll: true });
+      syncLanguage?.();
+    };
+  }
+  const group = picker.parentElement!;
+  group.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !languages.hidden) {
+      event.preventDefault();
+      showLanguages(false);
+      picker.focus();
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const index = choices.indexOf(document.activeElement as HTMLButtonElement);
+    const count = choices.length;
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? count - 1
+      : index < 0 ? choices.findIndex(choice => choice.value === locale)
+      : (index + (event.key === 'ArrowDown' ? 1 : -1) + count) % count;
+    showLanguages(true);
+    choices[next]?.focus();
+  });
+  function dismissLanguages(event: Event) {
+    if (!languages.hidden && !group.contains(event.target as Node)) showLanguages(false);
+  }
+  document.addEventListener('pointerdown', dismissLanguages);
+  document.addEventListener('focusin', dismissLanguages);
   renderLanguage();
   const setState = (text: string, loading = false, error = false) => {
     label('status',text);

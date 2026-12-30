@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0
+
+The Mini App follows Telegram’s light or dark theme. Wide screens show the globe beside the verification steps. Short screens leave more room for the answer field. The language menu supports touch, arrow keys and Escape.
+
 ## 2.0.1
 
 Use hello@imisshoenn.com for private security reports. The clone instructions and asset tooling now point to the imisshoenn repository.
