@@ -7,6 +7,20 @@ import { capPageStyles } from './styles';
 export function renderCapPage(base: string): string {
   const version = `v${botPkg.version}`;
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XM Gatekeeper</title>
+<meta property="og:type" content="website" />
+<meta property="og:url" content="__CAP_PUBLIC_URL__" />
+<meta property="og:title" content="XM Gatekeeper" />
+<meta property="og:description" content="Verify your access to an Ingress group on Telegram." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="XM Gatekeeper" />
+<meta name="twitter:description" content="Verify your access to an Ingress group on Telegram." />
+<meta property="og:image" content="__CAP_PUBLIC_URL__/social.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="XM Gatekeeper with a golden lock." />
+<meta name="twitter:image" content="__CAP_PUBLIC_URL__/social.png" />
+<meta name="twitter:image:alt" content="XM Gatekeeper with a golden lock." />
 <style>${capPageStyles}</style>
 <main>
 <header class="brand"><span class="mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z"/><path d="m8 12 3 3 5-6"/></svg></span>XM Gatekeeper<span class="version">${version}</span>

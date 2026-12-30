@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"html"
 	"io"
 	"net/http"
 	"net/url"
@@ -99,9 +100,20 @@ func (a *app) identity(data, id string) int64 {
 }
 func (a *app) cap(w http.ResponseWriter, r *http.Request) {
 	path := strings.TrimPrefix(r.URL.Path, a.capURL.Path)
+	if path == "/social.png" && (r.Method == "GET" || r.Method == "HEAD") {
+		data, err := files.ReadFile("web/social.png")
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "image/png")
+		http.ServeContent(w, r, "social.png", time.Time{}, bytes.NewReader(data))
+		return
+	}
 	if r.Method == "GET" {
 		if path == "" {
 			b, _ := files.ReadFile("web/index.html")
+			b = bytes.ReplaceAll(b, []byte("__CAP_PUBLIC_URL__"), []byte(html.EscapeString(a.capURL.String())))
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.Write(bytes.ReplaceAll(b, []byte("__CAP_BASE__"), []byte(a.capURL.EscapedPath())))
 			return
