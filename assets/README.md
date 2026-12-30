@@ -1,97 +1,54 @@
-# Challenge assets
+# Picture challenge assets
 
-This directory holds the artwork used to build picture challenges, and the
-generated files the bot reads at runtime.
+[XM Gatekeeper](../README.md) serves pre-rendered question boards. Each board depends on the approved images and labels in a specific manifest. Keep those files together when you deploy or roll back.
 
-> [!IMPORTANT]
-> The bundled artwork consists of simple geometric shapes intended for development
-> and integration testing. They are easy to recognise and **do not provide strong
-> bot protection**. Replace them before production use.
+**The ten bundled shapes are test fixtures.** They let you test an entire Telegram join without distributing game artwork. Replace them with reviewed artwork before production.
 
-## Contents
+## Build a test bank
 
-| Path            | Tracked | Description                                               |
-| --------------- | :-----: | --------------------------------------------------------- |
-| `source/*.svg`  | Yes     | Ten original geometric demo illustrations.                |
-| `source/items.json` | Yes | Item IDs and their English, Traditional and Simplified Chinese labels. |
-| `items/*.png`   | No      | 256 × 256 PNGs rasterised from `source/`.                 |
-| `manifest.json` | No      | Asset manifest with labels, provenance and SHA-256 hashes. |
-| `board-bank/`   | No      | Pre-rendered challenge boards served at runtime.          |
-
-Generated files are excluded from version control and must be built locally.
-
-## Building
+Install the [project dependencies](../README.md#quick-start) first. Run these commands from the repository root with no production `ASSETS_DIR` override.
 
 ```sh
-npm run assets:build                          # write items/*.png and manifest.json
-npm run boards:build -- assets/board-bank 40  # build a development board bank
-npm run assets:validate                       # check assets, hashes and translations
+npm run assets:build
+npm run assets:validate
+npm run boards:build -- assets/board-bank 40
 ```
 
-A bank of 40 boards is enough for development. For production evaluation, build a
-larger bank, for example 300 boards (maximum 5000).
+| Input or output | Purpose |
+| --- | --- |
+| [source/](source/) and [items.json](source/items.json) | Tracked SVG artwork, IDs and translations |
+| `items/*.png` | Generated 256 × 256 images |
+| `manifest.json` | A release identifier and an array of item records |
+| `board-bank/` | Generated boards for that release |
 
-### Replacing a board bank
+Generated files stay out of Git. The [builder](../scripts/build-board-bank.mjs) requires a new output directory and at least one board per approved target. The upper limit is 5,000 boards.
 
-The board builder never overwrites an existing directory. To replace a bank:
+## Prepare your own collection
 
-1. Build into a new directory, e.g. `npm run boards:build -- assets/board-bank-v2 300`.
-2. Stop the bot.
-3. Replace the active bank with the new one.
-4. Start the bot.
+Start with at least eight distinct items you have permission to redistribute. The demo builder writes its own images and manifest. Keep custom originals and your production asset directory separate from its output.
 
-Rebuild the bank whenever asset images, hashes or labels change. The bot detects
-a bank that no longer matches the current manifest.
+The [manifest reader](../scripts/assets.mjs) expects a string `release` and an `items` array. Each item needs the following fields.
 
-## Using custom artwork
+| Fields | What to supply |
+| --- | --- |
+| `id`, `labels` | A unique ID of 1–40 lowercase letters, digits or hyphens. Include labels for `en`, `zh-HK`, `zh-TW` and `zh-CN`. |
+| `localRelativePath`, `sha256` | An image inside the asset root, at most 2 MiB, and the SHA-256 digest of its exact bytes. |
+| `originalSourceUrl`, `articleUrl`, `filePageUrl` | The original file and its source pages. |
+| `creator`, `rightsHolder`, `licenceName`, `licenceUrl` | Authorship, ownership and applicable terms. |
+| `attributionText`, `permissionEvidencePath`, `modifications` | Required credit, evidence of permission and an array of changes. |
+| `reviewedBy`, `reviewedAt`, `approval` | Reviewer, review date and one of `pending`, `approved` or `rejected`. |
 
-For an Ingress-specific deployment, replace the demo pipeline with artwork you are
-licensed to use.
+Only approved items enter the bank. Keep licence notices and permission records with the release. A public image URL alone does not establish redistribution rights.
 
-### Requirements
+Questions normally use the translated item label. IDs in [FUNCTION_ITEMS](../scripts/captcha.mjs) can also receive a question about the item’s function. Check the corresponding [translations](../messages.json) when adding such an ID.
 
-- At least **eight** distinct approved assets.
-- A complete label for every supported locale.
-- A SHA-256 hash in the manifest that matches each image file.
-- A provenance record for each asset, including its source, rights holder, licence
-  and evidence of redistribution permission.
+## Replace a bank
 
-### Manifest fields
+1. Stage the new images and manifest under `assets/` in a separate build checkout. The board builder reads that directory even if the running bot uses a different asset root.
+2. Run `npm run assets:validate` against the staged assets. Build into a fresh directory, for example `npm run boards:build -- assets/board-bank-v2 300`.
+3. Stop the bot. Retain the previous release together. Install the new images, manifest and generated directory as `items/`, `manifest.json` and `board-bank/` under the configured `ASSETS_DIR`.
+4. Run `./bin/gatekeeper check` from the configured working directory. Restart only after the check passes. If it fails, restore the previous set together.
 
-Each entry in `manifest.json` is an `ItemAsset`, defined in
-[`scripts/assets.mjs`](../scripts/assets.mjs).
+Rebuild after changing images, hashes or labels. The bot checks the bank against its manifest. See [deployment](../docs/deployment.md) for the runtime layout.
 
-| Field                    | Description                                              |
-| ------------------------ | -------------------------------------------------------- |
-| `id`                     | Unique ID: lowercase letters, digits and `-`, up to 40 characters. |
-| `labels`                 | Display name for each locale.                            |
-| `localRelativePath`      | Image path relative to this directory.                   |
-| `sha256`                 | Hex SHA-256 of the image file.                           |
-| `originalSourceUrl`, `articleUrl`, `filePageUrl` | Where the artwork came from.     |
-| `creator`, `rightsHolder` | Author and copyright owner.                             |
-| `licenceName`, `licenceUrl`, `attributionText` | Licence terms and required attribution. |
-| `permissionEvidencePath` | Path to evidence of permission to redistribute.          |
-| `modifications`          | Changes made to the original artwork.                    |
-| `reviewedBy`, `reviewedAt` | Who reviewed the asset, and when.                      |
-| `approval`               | `pending`, `approved` or `rejected`.                     |
-
-Only assets marked `approved` are used in challenges. Set `approval` to `approved`
-only after reviewing the image and its provenance record.
-
-### Licensing
-
-Keep source licences and notices alongside the deployed assets. A wiki page or a
-public download link does not, by itself, grant redistribution rights.
-
-### Question types
-
-Picture questions ask the user to identify an item by its label. Item IDs listed in
-`FUNCTION_ITEMS` ([`scripts/captcha.mjs`](../scripts/captcha.mjs))
-are recognised Ingress items and may instead be asked about by function. All other
-IDs use label questions only.
-
-## Licence
-
-The demo artwork in `source/` is original work released under the repository's
-[MIT + NO CLAUDE Licence](../LICENSE). It contains no Ingress game artwork, production challenge
-images or bot logos.
+The original demo shapes use the repository’s [MIT + NO CLAUDE licence](../LICENSE).
