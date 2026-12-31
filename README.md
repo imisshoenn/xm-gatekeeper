@@ -24,6 +24,16 @@
   <a href="CHANGELOG.md">Releases</a>
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/home.png" width="30%" alt="Mini App welcome screen in English">
+  <img src="docs/screenshots/faction.png" width="30%" alt="Faction question in Traditional Chinese">
+  <img src="docs/screenshots/cap.png" width="30%" alt="Browser check in Simplified Chinese">
+</p>
+
+<p align="center">
+  <em>Optional Mini App · Welcome, faction question and browser check</em>
+</p>
+
 ## Choose how members join
 
 For a direct join, the bot can mute the newcomer while they answer picture questions. For a join request, the bot can check the applicant in private before they enter the group.
@@ -113,18 +123,6 @@ The bot checks Telegram permissions again for each management command. Some admi
 ## Enable the Mini App
 
 The optional Mini App adds a faction question and a browser check to join requests.
-
-<p align="center">
-  <img src="docs/screenshots/home.png" width="290" alt="Mini App welcome screen in English">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/faction.png" width="290" alt="Faction question in Traditional Chinese">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/cap.png" width="290" alt="Browser check in Simplified Chinese">
-</p>
 
 <details>
 <summary>Configure the Mini App and webhook</summary>
