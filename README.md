@@ -17,6 +17,7 @@
 </p>
 
 <p align="center">
+  <a href="https://imisshoenn.com/projects/xm-gatekeeper/#demo">Try group verification</a> &nbsp;·&nbsp;
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
   <a href="#manage-a-group">Admin commands</a> &nbsp;·&nbsp;
   <a href="docs/deployment.md">Deployment</a> &nbsp;·&nbsp;
