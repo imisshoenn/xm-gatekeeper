@@ -5,7 +5,15 @@
 <h1 align="center">XM Gatekeeper</h1>
 
 <p align="center">
-  A self-hosted Telegram bot for Ingress groups. Verify new members before they post or approve requests in private chat.
+  A self-hosted Telegram bot that checks new members before they can post in an Ingress group.
+</p>
+
+<p align="center">
+  <a href="https://github.com/imisshoenn/xm-gatekeeper/releases/latest"><img src="https://img.shields.io/github/v/release/imisshoenn/xm-gatekeeper?style=flat-square&amp;label=release" alt="Latest GitHub release"></a>
+  <a href="https://github.com/imisshoenn/xm-gatekeeper/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/imisshoenn/xm-gatekeeper/ci.yml?branch=master&amp;style=flat-square&amp;label=CI" alt="CI on master"></a>
+  <a href="go.mod"><img src="https://img.shields.io/badge/Go-1.26.11%2B-007d9c?style=flat-square" alt="Go 1.26.11+"></a>
+  <a href="docs/architecture.md"><img src="https://img.shields.io/badge/database-SQLite-185578?style=flat-square" alt="database SQLite"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MITNC--1.0-40754c?style=flat-square" alt="license MITNC-1.0"></a>
 </p>
 
 <p align="center">
@@ -16,19 +24,11 @@
   <a href="CHANGELOG.md">Releases</a>
 </p>
 
-<p align="center">
-  <img src="docs/screenshots/home.png" width="28%" alt="Mini App welcome screen in English">
-  <img src="docs/screenshots/faction.png" width="28%" alt="Faction emblem and answer field in Traditional Chinese">
-  <img src="docs/screenshots/cap.png" width="28%" alt="Browser verification in Simplified Chinese">
-</p>
+## Choose how members join
 
-<p align="center">
-  <em>Optional Mini App &nbsp;·&nbsp; Welcome in English, faction check in 繁體中文 and browser check in 简体中文</em>
-</p>
+For a direct join, the bot can mute the newcomer while they answer picture questions. For a join request, the bot can check the applicant in private before they enter the group.
 
-## What a newcomer sees
-
-In Telegram, a new member answers a picture question by choosing one of six panels labelled A–F. A wrong answer uses one attempt and restarts the picture rounds.
+Each question has six panels labelled A–F. The member picks the matching picture. A wrong answer uses one attempt and restarts the picture rounds.
 
 Switching languages or skipping a question keeps the original deadline. **Help** sends the case to a moderator.
 
@@ -112,6 +112,23 @@ The bot checks Telegram permissions again for each management command. Some admi
 
 ## Enable the Mini App
 
+The optional Mini App adds a faction question and a browser check to join requests.
+
+<p align="center">
+  <img src="docs/screenshots/home.png" width="290" alt="Mini App welcome screen in English">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/faction.png" width="290" alt="Faction question in Traditional Chinese">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/cap.png" width="290" alt="Browser check in Simplified Chinese">
+</p>
+
+<details>
+<summary>Configure the Mini App and webhook</summary>
+
 Prepare a reviewed [picture bank](assets/README.md) and back up the database before switching an existing installation. Keep Node.js available at runtime for Cap.
 
 1. Configure the five webhook and Cap settings in [.env.example](.env.example) in your private environment. Use distinct HTTPS paths on one origin for `WEBHOOK_URL` and `CAP_PUBLIC_URL`.
@@ -122,6 +139,8 @@ Prepare a reviewed [picture bank](assets/README.md) and back up the database bef
 See [deployment and recovery](docs/deployment.md) for the release layout, backups and rollback.
 
 The [architecture notes](docs/architecture.md) describe Telegram delivery, SQLite recovery and the boundary between Go and the Mini App. An [assisted setup checklist](docs/assisted-setup.md) is also available.
+
+</details>
 
 ## Licence
 

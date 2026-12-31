@@ -5,7 +5,7 @@
 <h1 align="center">Picture challenge assets</h1>
 
 <p align="center">
-  Build, validate and replace the picture boards used by XM Gatekeeper.
+  Build a test bank of 40 picture challenges for XM Gatekeeper.
 </p>
 
 <p align="center">
@@ -14,13 +14,9 @@
   <a href="#replace-a-bank">Replacement</a>
 </p>
 
-Each board relies on the images and translated labels in its manifest. Deploy or roll back the images, manifest and board bank as one release.
+Each board uses the images and translated labels in its manifest. Keep all three together when you [replace a bank](#replace-a-bank) or roll back a release.
 
 **The ten bundled shapes are for testing.** They let you try a complete Telegram join without distributing game artwork. Replace them with reviewed artwork before production.
-
-<p align="center">
-  <img src="source/circle.svg" width="54" alt="circle">  <img src="source/diamond.svg" width="54" alt="diamond">  <img src="source/heart.svg" width="54" alt="heart">  <img src="source/star.svg" width="54" alt="star">  <img src="source/crescent.svg" width="54" alt="crescent">
-</p>
 
 ## Build a test bank
 
