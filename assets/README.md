@@ -1,8 +1,26 @@
-# Picture challenge assets
+<p align="center">
+  <img src="../docs/logo.png" width="96" alt="Picture challenge assets">
+</p>
 
-[XM Gatekeeper](../README.md) serves pre-rendered question boards. Each board depends on the approved images and labels in a specific manifest. Keep those files together when you deploy or roll back.
+<h1 align="center">Picture challenge assets</h1>
 
-**The ten bundled shapes are test fixtures.** They let you test an entire Telegram join without distributing game artwork. Replace them with reviewed artwork before production.
+<p align="center">
+  Build, validate and replace the picture boards used by XM Gatekeeper.
+</p>
+
+<p align="center">
+  <a href="../README.md#quick-start">Bot setup</a> &nbsp;·&nbsp;
+  <a href="#build-a-test-bank">Test bank</a> &nbsp;·&nbsp;
+  <a href="#replace-a-bank">Replacement</a>
+</p>
+
+Each board relies on the images and translated labels in its manifest. Deploy or roll back the images, manifest and board bank as one release.
+
+**The ten bundled shapes are for testing.** They let you try a complete Telegram join without distributing game artwork. Replace them with reviewed artwork before production.
+
+<p align="center">
+  <img src="source/circle.svg" width="54" alt="circle">  <img src="source/diamond.svg" width="54" alt="diamond">  <img src="source/heart.svg" width="54" alt="heart">  <img src="source/star.svg" width="54" alt="star">  <img src="source/crescent.svg" width="54" alt="crescent">
+</p>
 
 ## Build a test bank
 
@@ -21,11 +39,15 @@ npm run boards:build -- assets/board-bank 40
 | `manifest.json` | A release identifier and an array of item records |
 | `board-bank/` | Generated boards for that release |
 
-Generated files stay out of Git. The [builder](../scripts/build-board-bank.mjs) requires a new output directory and at least one board per approved target. The upper limit is 5,000 boards.
+Generated files stay out of Git.
+
+The [builder](../scripts/build-board-bank.mjs) requires a new output directory and at least one board per approved target. The upper limit is 5,000 boards.
 
 ## Prepare your own collection
 
-Start with at least eight distinct items you have permission to redistribute. The demo builder writes its own images and manifest. Keep custom originals and your production asset directory separate from its output.
+Start with at least eight distinct items you have permission to redistribute.
+
+The demo builder writes its own images and manifest. Keep custom originals and your production asset directory separate from its output.
 
 The [manifest reader](../scripts/assets.mjs) expects a string `release` and an `items` array. Each item needs the following fields.
 
@@ -38,7 +60,9 @@ The [manifest reader](../scripts/assets.mjs) expects a string `release` and an `
 | `attributionText`, `permissionEvidencePath`, `modifications` | Required credit, evidence of permission and an array of changes. |
 | `reviewedBy`, `reviewedAt`, `approval` | Reviewer, review date and one of `pending`, `approved` or `rejected`. |
 
-Only approved items enter the bank. Keep licence notices and permission records with the release. A public image URL alone does not establish redistribution rights.
+Only approved items enter the bank. Keep licence notices and permission records with the release.
+
+A public image URL alone does not establish redistribution rights.
 
 Questions normally use the translated item label. IDs in [FUNCTION_ITEMS](../scripts/captcha.mjs) can also receive a question about the item’s function. Check the corresponding [translations](../messages.json) when adding such an ID.
 

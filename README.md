@@ -1,15 +1,36 @@
-# XM Gatekeeper
+<p align="center">
+  <img src="docs/logo.png" width="96" alt="XM Gatekeeper">
+</p>
 
-**A self-hosted Telegram bot that verifies newcomers before they can post in an Ingress group.**
+<h1 align="center">XM Gatekeeper</h1>
 
-[![Release](https://img.shields.io/badge/release-v2.1.0-0ea5e9?style=flat-square)](CHANGELOG.md)
-[![Framework](https://img.shields.io/badge/telego-1.14.0-3b82f6?style=flat-square&logo=telegram&logoColor=white)](https://github.com/mymmrac/telego)
-[![Database](https://img.shields.io/badge/SQLite-WAL-003b57?style=flat-square&logo=sqlite&logoColor=white)](docs/architecture.md)
-[![License](https://img.shields.io/badge/license-MITNC--1.0-22c55e?style=flat-square)](LICENSE)
+<p align="center">
+  A self-hosted Telegram bot for Ingress groups. Verify new members before they post or approve requests in private chat.
+</p>
 
-[Set up a test bot](#quick-start) · [Admin commands](#manage-a-group) · [Deployment](docs/deployment.md) · [Security](SECURITY.md)
+<p align="center">
+  <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
+  <a href="#manage-a-group">Admin commands</a> &nbsp;·&nbsp;
+  <a href="docs/deployment.md">Deployment</a> &nbsp;·&nbsp;
+  <a href="SECURITY.md">Security</a> &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">Releases</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/home.png" width="28%" alt="Mini App welcome screen in English">
+  <img src="docs/screenshots/faction.png" width="28%" alt="Faction emblem and answer field in Traditional Chinese">
+  <img src="docs/screenshots/cap.png" width="28%" alt="Browser verification in Simplified Chinese">
+</p>
+
+<p align="center">
+  <em>Optional Mini App &nbsp;·&nbsp; Welcome in English, faction check in 繁體中文 and browser check in 简体中文</em>
+</p>
 
 ## What a newcomer sees
+
+In Telegram, a new member answers a picture question by choosing one of six panels labelled A–F. A wrong answer uses one attempt and restarts the picture rounds.
+
+Switching languages or skipping a question keeps the original deadline. **Help** sends the case to a moderator.
 
 | How they arrive | Where the check happens | What clears it |
 | --- | --- | --- |
@@ -18,17 +39,11 @@
 | Request to join with Cap | Telegram Mini App, then private chat | Faction name, browser check and one correct picture answer |
 | Added by a group administrator | No challenge | Immediate admission |
 
-<p>
-  <img src="docs/screenshots/home.png" width="29%" alt="Mini App welcome screen in English">
-  <img src="docs/screenshots/faction.png" width="29%" alt="Faction emblem and answer field in Traditional Chinese">
-  <img src="docs/screenshots/cap.png" width="29%" alt="Browser verification in Simplified Chinese">
-</p>
-
-The Mini App is optional. The picture question happens in Telegram. A member chooses one of six panels labelled A–F. A wrong answer spends an attempt and restarts the picture rounds. Changing language or skipping preserves the deadline. **Help** sends the case to a moderator.
-
 ## Quick start
 
-Use a dedicated test bot from [@BotFather](https://t.me/BotFather) and a private test supergroup. This setup uses long polling and the bundled geometric artwork. The shapes are easy to recognise. **Replace the demo bank before protecting a real group.**
+Use a dedicated test bot from [@BotFather](https://t.me/BotFather) and a private test supergroup. This setup uses long polling and the bundled geometric artwork.
+
+**Replace the demo bank before protecting a real group.**
 
 Upgrading from 1.x? Finish pending verifications and read the [migration notes](CHANGELOG.md#200) first. Older buttons cannot complete the new flow.
 
@@ -56,7 +71,14 @@ cp -n .env.example .env
 chmod 600 .env
 ```
 
-Edit the local `.env`. Set `BOT_TOKEN` to the test token, `DATABASE_PATH` to an absolute filename such as `/srv/xm/data/guard.sqlite`, and `ASSETS_DIR` to the absolute path of the prepared assets directory. Leave the webhook and Cap options commented out for this test.
+Set three values in the local `.env` file.
+
+| Variable | Test value |
+| --- | --- |
+| `BOT_TOKEN` | The token from BotFather for the test bot |
+| `DATABASE_PATH` | An absolute filename such as `/srv/xm/data/guard.sqlite` |
+| `ASSETS_DIR` | The absolute path to the prepared assets directory |
+ Leave the webhook and Cap options commented out for this test.
 
 Run **one process per SQLite database**. For a new installation, run the migration while the service is stopped.
 
@@ -70,7 +92,9 @@ npm run migrate
 
 Make the bot an administrator. **Ban users** lets it restrict and release members, **Invite users via link** lets it handle join requests and **Delete messages** lets it clean up spam and expired prompts.
 
-The group owner runs `/setup` inside the group. Send `/group` privately to the bot and select the test group. Have a second account join through an invite link. Confirm that posting is restricted until both answers are correct. Try **Help** on a fresh join and check that the request appears in `/review`.
+The group owner runs `/setup` inside the group. Send `/group` privately to the bot and select the test group.
+
+Have a second account join through an invite link. Confirm that posting is restricted until both answers are correct. Try **Help** on a fresh join and check that the request appears in `/review`.
 
 ## Manage a group
 
@@ -95,7 +119,9 @@ Prepare a reviewed [picture bank](assets/README.md) and back up the database bef
 3. Proxy both paths to the loopback listener on `WEBHOOK_PORT`. Exclude those paths from caching and interactive CDN challenges.
 4. In BotFather, set the **Main Mini App** URL to `CAP_PUBLIC_URL`. Restart the bot and test a join request from a second account.
 
-See [deployment and recovery](docs/deployment.md) for the release layout, backups and rollback. The [architecture notes](docs/architecture.md) describe Telegram delivery, SQLite recovery and the boundary between Go and the Mini App. An [assisted setup checklist](docs/assisted-setup.md) is also available.
+See [deployment and recovery](docs/deployment.md) for the release layout, backups and rollback.
+
+The [architecture notes](docs/architecture.md) describe Telegram delivery, SQLite recovery and the boundary between Go and the Mini App. An [assisted setup checklist](docs/assisted-setup.md) is also available.
 
 ## Licence
 
